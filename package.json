@@ -1,0 +1,23 @@
+{
+  "name": "shiv-pharma-pet-shop",
+  "version": "1.0.0",
+  "description": "Full-Stack E-Commerce Website & Veterinary Chemist for Shiv Pharma & Pet Shop, Kedgaon, Ahmednagar (Ahilyanagar), Maharashtra, India",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "pet-shop",
+    "veterinary-pharmacy",
+    "ahmednagar",
+    "ahilyanagar",
+    "kedgaon",
+    "ecommerce"
+  ],
+  "author": "Shiv Pharma & Pet Shop",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

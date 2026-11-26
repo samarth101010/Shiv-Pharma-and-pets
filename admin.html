@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Shiv Pharma & Pet Shop Kedgaon</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              orange: '#EF6C00',
+              orangeDark: '#D84315',
+              green: '#1B5E20',
+              greenDark: '#0D3811',
+              lightBg: '#F8FAFC'
+            }
+          },
+          fontFamily: {
+            heading: ['Poppins', 'sans-serif'],
+            body: ['Nunito', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Nunito', sans-serif; background-color: #f8fafc; }
+    h1, h2, h3, h4, .font-heading { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ================= AUTH VIEW: ADMIN LOGIN ================= -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-orange-50 via-gray-50 to-emerald-50">
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 w-full max-w-md">
+      
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-orange to-brand-orangeDark text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h1 class="font-heading font-extrabold text-2xl text-gray-900">Admin Control Center</h1>
+        <p class="text-xs text-gray-500 mt-1">Shiv Pharma &amp; Pet Shop • Kedgaon Chemist Portal</p>
+      </div>
+
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Admin Email or Mobile</label>
+          <input type="text" id="adminLoginInput" value="admin@shivpetshop.com" class="w-full bg-gray-50 border border-gray-200 text-sm px-4 py-2.5 rounded-xl focus:border-brand-orange outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+          <input type="password" id="adminPassInput" value="admin123" class="w-full bg-gray-50 border border-gray-200 text-sm px-4 py-2.5 rounded-xl focus:border-brand-orange outline-none" required>
+        </div>
+
+        <div id="loginErrorMsg" class="hidden text-xs text-red-600 font-bold bg-red-50 p-2.5 rounded-xl"></div>
+
+        <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeDark text-white font-heading font-bold text-sm py-3 rounded-xl shadow-md transition active:scale-95">
+          Sign In to Dashboard
+        </button>
+
+        <div class="text-center pt-2">
+          <a href="/" class="text-xs text-gray-500 hover:text-brand-orange font-bold flex items-center justify-center gap-1">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i>
+            <span>Return to Customer Storefront</span>
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD VIEW: LOGGED IN ================= -->
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Top Nav -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-orange text-white flex items-center justify-center font-bold text-lg">
+            <i class="fa-solid fa-paw"></i>
+          </div>
+          <div>
+            <span class="font-heading font-extrabold text-base text-gray-900">Shiv Pharma Admin</span>
+            <span class="text-[10px] text-brand-green font-bold bg-green-50 px-2 py-0.5 rounded ml-1 border border-green-200">Kedgaon Active</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="/" target="_blank" class="hidden sm:flex items-center gap-1 text-xs font-bold text-gray-600 hover:text-brand-orange bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>View Live Storefront</span>
+          </a>
+          <button onclick="handleAdminLogout()" class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-xl border border-red-200 transition">
+            <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container with Tabs -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      
+      <!-- Nav Tabs -->
+      <div class="flex items-center gap-2 border-b border-gray-200 pb-3 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('overview')" id="tabBtn-overview" class="tab-btn bg-brand-orange text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+          <i class="fa-solid fa-chart-line mr-1"></i> Overview
+        </button>
+        <button onclick="switchTab('orders')" id="tabBtn-orders" class="tab-btn bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold px-4 py-2 rounded-xl border border-gray-200 transition">
+          <i class="fa-solid fa-basket-shopping mr-1"></i> Orders <span id="pendingOrdersBadge" class="bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full ml-1">0</span>
+        </button>
+        <button onclick="switchTab('products')" id="tabBtn-products" class="tab-btn bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold px-4 py-2 rounded-xl border border-gray-200 transition">
+          <i class="fa-solid fa-bone mr-1"></i> Products (<span id="totalProductsCount">0</span>)
+        </button>
+        <button onclick="switchTab('prescriptions')" id="tabBtn-prescriptions" class="tab-btn bg-white hover:bg-gray-100 text-brand-green text-xs font-bold px-4 py-2 rounded-xl border border-gray-200 transition">
+          <i class="fa-solid fa-prescription-bottle-medical mr-1"></i> Prescriptions <span id="pendingRxBadge" class="bg-emerald-600 text-white text-[10px] px-1.5 py-0.2 rounded-full ml-1">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="tabContent-overview" class="space-y-6">
+        
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-gray-400">Total Sales</span>
+              <h3 id="kpiRevenue" class="text-xl font-heading font-black text-gray-900">₹0</h3>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-truck-ramp-box"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-gray-400">Total Orders</span>
+              <h3 id="kpiTotalOrders" class="text-xl font-heading font-black text-gray-900">0</h3>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-gray-400">Pending Delivery</span>
+              <h3 id="kpiPendingOrders" class="text-xl font-heading font-black text-amber-600">0</h3>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-brand-green flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-file-prescription"></i>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-gray-400">Pending Rx</span>
+              <h3 id="kpiPendingRx" class="text-xl font-heading font-black text-brand-green">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders Preview -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-heading font-bold text-base text-gray-900">Recent Customer Orders</h3>
+            <button onclick="switchTab('orders')" class="text-xs font-bold text-brand-orange hover:underline">View All Orders &rarr;</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+              <thead class="bg-gray-50 text-gray-700 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Order #</th>
+                  <th class="p-3">Customer</th>
+                  <th class="p-3">Amount</th>
+                  <th class="p-3">Payment</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentOrdersTbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: ORDERS -->
+      <div id="tabContent-orders" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-heading font-bold text-lg text-gray-900">Customer Orders &amp; Deliveries</h3>
+          <button onclick="loadAdminStatsAndData()" class="text-xs font-bold text-brand-orange bg-orange-50 px-3 py-1.5 rounded-xl border border-orange-200">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Refresh Orders
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+              <thead class="bg-gray-50 text-gray-700 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3.5">Order # / Date</th>
+                  <th class="p-3.5">Customer &amp; Phone</th>
+                  <th class="p-3.5">Kedgaon Delivery Address</th>
+                  <th class="p-3.5">Items Ordered</th>
+                  <th class="p-3.5">Total Amount</th>
+                  <th class="p-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="allOrdersTbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRODUCTS -->
+      <div id="tabContent-products" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-heading font-bold text-lg text-gray-900">Product Inventory</h3>
+            <p class="text-xs text-gray-500">Manage pet food, supplements, veterinary medicines and accessories</p>
+          </div>
+          <button onclick="openAddProductModal()" class="bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add New Product</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+              <thead class="bg-gray-50 text-gray-700 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3.5">Item</th>
+                  <th class="p-3.5">Brand</th>
+                  <th class="p-3.5">Category</th>
+                  <th class="p-3.5">Selling Price</th>
+                  <th class="p-3.5">Rx Required</th>
+                  <th class="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allProductsTbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PRESCRIPTIONS -->
+      <div id="tabContent-prescriptions" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-heading font-bold text-lg text-gray-900">Veterinary Prescription Review</h3>
+          <span class="text-xs text-brand-green font-bold bg-green-50 px-3 py-1 rounded-xl border border-green-200">
+            Registered Veterinary Chemist Verification
+          </span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-600">
+              <thead class="bg-gray-50 text-gray-700 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3.5">Rx # / Date</th>
+                  <th class="p-3.5">Pet Parent</th>
+                  <th class="p-3.5">Pet Details</th>
+                  <th class="p-3.5">Notes</th>
+                  <th class="p-3.5">Prescription File</th>
+                  <th class="p-3.5">Verification</th>
+                </tr>
+              </thead>
+              <tbody id="allPrescriptionsTbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD PRODUCT ================= -->
+  <div id="addProductModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 my-6">
+      <button onclick="closeAddProductModal()" class="absolute right-4 top-4 text-gray-400 hover:text-gray-700">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h3 class="font-heading font-extrabold text-lg text-gray-900 mb-4">Add New Product to Catalog</h3>
+
+      <form id="newProductForm" onsubmit="handleCreateProduct(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Product Title *</label>
+          <input type="text" id="npTitle" placeholder="e.g. Royal Canin Medium Puppy" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Brand *</label>
+            <input type="text" id="npBrand" placeholder="e.g. Royal Canin" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Category *</label>
+            <select id="npCategory" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+              <option value="dog-food">Dog Food</option>
+              <option value="cat-food">Cat Food</option>
+              <option value="pharmacy">Pet Pharmacy</option>
+              <option value="treats">Treats &amp; Bones</option>
+              <option value="toys">Toys</option>
+              <option value="grooming">Grooming</option>
+              <option value="accessories">Accessories</option>
+              <option value="small-pets">Small Pets</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Pet Type *</label>
+            <select id="npPetType" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+              <option value="dog">Dog</option>
+              <option value="cat">Cat</option>
+              <option value="fish">Fish</option>
+              <option value="birds">Birds</option>
+              <option value="rabbit">Rabbit</option>
+              <option value="all">All Pets</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Life Stage</label>
+            <input type="text" id="npLifeStage" placeholder="e.g. Puppy, Adult" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Pack Size *</label>
+            <input type="text" id="npSize" placeholder="e.g. 3 kg" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Selling Price (₹) *</label>
+            <input type="number" id="npPrice" placeholder="1250" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">MRP (₹) *</label>
+            <input type="number" id="npMrp" placeholder="1450" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Image URL</label>
+          <input type="url" id="npImage" placeholder="https://images.unsplash.com/..." value="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=600" class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange">
+        </div>
+
+        <div class="flex items-center gap-4 pt-1">
+          <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+            <input type="checkbox" id="npRx" class="rounded text-brand-green">
+            <span>Prescription Required (Rx)</span>
+          </label>
+          <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+            <input type="checkbox" id="npBestseller" checked class="rounded text-brand-orange">
+            <span>Bestseller</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Short Description</label>
+          <textarea id="npDesc" rows="2" placeholder="Healthy balanced diet for pets..." class="w-full bg-gray-50 border border-gray-200 px-3 py-2 rounded-xl outline-none focus:border-brand-orange"></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full bg-brand-orange hover:bg-brand-orangeDark text-white font-heading font-bold text-sm py-2.5 rounded-xl shadow-md transition">
+            Save &amp; Publish Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard Script -->
+  <script>
+    let authToken = localStorage.getItem('shiv_admin_token') || null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (authToken) {
+        verifySession();
+      } else {
+        showLogin();
+      }
+    });
+
+    function showLogin() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('dashboardView').classList.add('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      loadAdminStatsAndData();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('adminLoginInput').value.trim();
+      const password = document.getElementById('adminPassInput').value.trim();
+      const errBox = document.getElementById('loginErrorMsg');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+
+        if (data.user.role !== 'admin') {
+          throw new Error('Access denied. Administrator privileges required.');
+        }
+
+        authToken = data.token;
+        localStorage.setItem('shiv_admin_token', authToken);
+        showDashboard();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function verifySession() {
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (res.ok && data.user.role === 'admin') {
+          showDashboard();
+        } else {
+          handleAdminLogout();
+        }
+      } catch (e) {
+        handleAdminLogout();
+      }
+    }
+
+    function handleAdminLogout() {
+      if (authToken) {
+        fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        }).catch(() => {});
+      }
+      authToken = null;
+      localStorage.removeItem('shiv_admin_token');
+      showLogin();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-orange', 'text-white');
+        btn.classList.add('bg-white', 'text-gray-700');
+      });
+      document.getElementById(`tabBtn-${tabId}`).classList.add('bg-brand-orange', 'text-white');
+      document.getElementById(`tabBtn-${tabId}`).classList.remove('bg-white', 'text-gray-700');
+
+      ['overview', 'orders', 'products', 'prescriptions'].forEach(id => {
+        document.getElementById(`tabContent-${id}`).classList.toggle('hidden', id !== tabId);
+      });
+    }
+
+    async function loadAdminStatsAndData() {
+      try {
+        const [statsRes, ordersRes, prodsRes, rxRes] = await Promise.all([
+          fetch('/api/admin/stats', { headers: { 'Authorization': `Bearer ${authToken}` } }),
+          fetch('/api/orders', { headers: { 'Authorization': `Bearer ${authToken}` } }),
+          fetch('/api/products'),
+          fetch('/api/prescriptions', { headers: { 'Authorization': `Bearer ${authToken}` } })
+        ]);
+
+        const stats = await statsRes.json();
+        const orders = await ordersRes.json();
+        const products = await prodsRes.json();
+        const prescriptions = await rxRes.json();
+
+        // Update KPIs
+        document.getElementById('kpiRevenue').textContent = `₹${(stats.totalRevenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('kpiTotalOrders').textContent = stats.totalOrders || 0;
+        document.getElementById('kpiPendingOrders').textContent = stats.pendingOrders || 0;
+        document.getElementById('kpiPendingRx').textContent = stats.pendingPrescriptions || 0;
+        document.getElementById('pendingOrdersBadge').textContent = stats.pendingOrders || 0;
+        document.getElementById('pendingRxBadge').textContent = stats.pendingPrescriptions || 0;
+        document.getElementById('totalProductsCount').textContent = products.length;
+
+        // Render Tables
+        renderOrdersTables(orders);
+        renderProductsTable(products);
+        renderPrescriptionsTable(prescriptions);
+      } catch (err) {
+        console.error('Failed loading dashboard data:', err);
+      }
+    }
+
+    function renderOrdersTables(orders) {
+      const recentTbody = document.getElementById('recentOrdersTbody');
+      const allTbody = document.getElementById('allOrdersTbody');
+
+      recentTbody.innerHTML = orders.slice(0, 5).map(o => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3 font-bold text-gray-900">${o.orderNumber}</td>
+          <td class="p-3">${o.customerName}<br><span class="text-[10px] text-gray-400">${o.customerPhone}</span></td>
+          <td class="p-3 font-black text-gray-900">₹${o.grandTotal}</td>
+          <td class="p-3 font-bold ${o.paymentStatus === 'Paid' ? 'text-brand-green' : 'text-amber-600'}">${o.paymentMethod} (${o.paymentStatus})</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getStatusBadge(o.orderStatus)}">${o.orderStatus}</span></td>
+          <td class="p-3">
+            <button onclick="switchTab('orders')" class="text-brand-orange font-bold hover:underline">Manage</button>
+          </td>
+        </tr>
+      `).join('');
+
+      allTbody.innerHTML = orders.map(o => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3.5">
+            <div class="font-bold text-gray-900">${o.orderNumber}</div>
+            <div class="text-[10px] text-gray-400">${new Date(o.createdAt).toLocaleString('en-IN')}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-bold text-gray-800">${o.customerName}</div>
+            <div class="text-[11px] text-brand-green font-bold"><i class="fa-brands fa-whatsapp"></i> ${o.customerPhone}</div>
+          </td>
+          <td class="p-3.5 max-w-xs">
+            <div class="text-xs text-gray-700">${o.deliveryAddress}</div>
+            <div class="text-[10px] font-bold text-gray-400">PIN: ${o.pincode || '414005'}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="text-xs font-semibold text-gray-800">${o.items.map(i => `${i.name} (${i.size}) x ${i.quantity}`).join(', ')}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-heading font-black text-sm text-gray-900">₹${o.grandTotal}</div>
+            <div class="text-[10px] text-gray-400">${o.paymentMethod}</div>
+          </td>
+          <td class="p-3.5">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-bold border border-gray-200 rounded-lg px-2 py-1 bg-white outline-none cursor-pointer">
+              <option value="Pending" ${o.orderStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Confirmed" ${o.orderStatus === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="Out for Delivery" ${o.orderStatus === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
+              <option value="Delivered" ${o.orderStatus === 'Delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="Cancelled" ${o.orderStatus === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderProductsTable(products) {
+      const tbody = document.getElementById('allProductsTbody');
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3.5 flex items-center gap-3">
+            <img src="${p.image}" alt="${p.name}" class="w-10 h-10 object-cover rounded-lg shrink-0">
+            <div>
+              <div class="font-bold text-gray-900 line-clamp-1">${p.name}</div>
+              <div class="text-[10px] text-gray-400">${p.variants[0].size}</div>
+            </div>
+          </td>
+          <td class="p-3.5 font-semibold text-gray-700">${p.brand}</td>
+          <td class="p-3.5 uppercase font-bold text-[10px] text-gray-500">${p.category}</td>
+          <td class="p-3.5 font-heading font-black text-gray-900">₹${p.variants[0].price} <span class="text-[10px] text-gray-400 line-through">₹${p.variants[0].mrp}</span></td>
+          <td class="p-3.5 font-bold ${p.rxRequired ? 'text-brand-green' : 'text-gray-400'}">${p.rxRequired ? 'Yes (Rx)' : 'No'}</td>
+          <td class="p-3.5 text-right space-x-2">
+            <button onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700 p-1"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPrescriptionsTable(prescriptions) {
+      const tbody = document.getElementById('allPrescriptionsTbody');
+      tbody.innerHTML = prescriptions.map(r => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3.5">
+            <div class="font-bold text-gray-900">${r.rxNumber}</div>
+            <div class="text-[10px] text-gray-400">${new Date(r.createdAt).toLocaleString('en-IN')}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-bold text-gray-800">${r.customerName}</div>
+            <div class="text-[11px] text-brand-green font-bold">${r.customerPhone}</div>
+          </td>
+          <td class="p-3.5">
+            <div class="font-semibold text-gray-800">${r.petName}</div>
+            <div class="text-[10px] text-gray-400">${r.petType}</div>
+          </td>
+          <td class="p-3.5 text-xs text-gray-600 max-w-xs">${r.notes || '—'}</td>
+          <td class="p-3.5">
+            ${r.filePath ? `
+              <a href="${r.filePath}" target="_blank" class="text-brand-orange font-bold hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-file-pdf"></i> View File
+              </a>
+            ` : `<span class="text-gray-400">${r.fileName}</span>`}
+          </td>
+          <td class="p-3.5">
+            <select onchange="updateRxStatus('${r.id}', this.value)" class="text-xs font-bold border border-gray-200 rounded-lg px-2 py-1 bg-white outline-none cursor-pointer">
+              <option value="Pending" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Approved" ${r.status === 'Approved' ? 'selected' : ''}>Approved</option>
+              <option value="Rejected" ${r.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function getStatusBadge(status) {
+      switch(status) {
+        case 'Delivered': return 'bg-green-100 text-green-800';
+        case 'Out for Delivery': return 'bg-blue-100 text-blue-800';
+        case 'Confirmed': return 'bg-purple-100 text-purple-800';
+        case 'Cancelled': return 'bg-red-100 text-red-800';
+        default: return 'bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      try {
+        const res = await fetch(`/api/orders/${orderId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ status })
+        });
+        if (res.ok) {
+          loadAdminStatsAndData();
+        }
+      } catch (err) {
+        alert('Failed to update status');
+      }
+    }
+
+    async function updateRxStatus(rxId, status) {
+      try {
+        const res = await fetch(`/api/prescriptions/${rxId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ status })
+        });
+        if (res.ok) {
+          loadAdminStatsAndData();
+        }
+      } catch (err) {
+        alert('Failed to update prescription status');
+      }
+    }
+
+    function openAddProductModal() {
+      document.getElementById('addProductModal').classList.remove('hidden');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('addProductModal').classList.add('hidden');
+    }
+
+    async function handleCreateProduct(e) {
+      e.preventDefault();
+      const product = {
+        name: document.getElementById('npTitle').value.trim(),
+        brand: document.getElementById('npBrand').value.trim(),
+        category: document.getElementById('npCategory').value,
+        petType: document.getElementById('npPetType').value,
+        lifeStage: document.getElementById('npLifeStage').value || 'All',
+        image: document.getElementById('npImage').value.trim(),
+        rxRequired: document.getElementById('npRx').checked,
+        isBestseller: document.getElementById('npBestseller').checked,
+        description: document.getElementById('npDesc').value.trim(),
+        variants: [
+          {
+            size: document.getElementById('npSize').value.trim(),
+            price: Number(document.getElementById('npPrice').value),
+            mrp: Number(document.getElementById('npMrp').value)
+          }
+        ],
+        benefits: ["Quality assured for pets", "Direct from certified distributor"]
+      };
+
+      try {
+        const res = await fetch('/api/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify(product)
+        });
+        if (res.ok) {
+          closeAddProductModal();
+          loadAdminStatsAndData();
+          alert('Product added successfully!');
+        } else {
+          alert('Failed to add product');
+        }
+      } catch (e) {
+        alert('Error adding product');
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Are you sure you want to remove this product from the store?')) return;
+      try {
+        const res = await fetch(`/api/products/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.ok) loadAdminStatsAndData();
+      } catch (e) {
+        alert('Failed to delete product');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: shiv-pharma-pet-shop
+    env: node
+    plan: free
+    region: singapore
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
